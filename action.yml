@@ -9,7 +9,7 @@ inputs:
     default: https://openrouter.ai/api/v1
   model:
     description: Model ID as the provider names it. The model must support function calling.
-    default: z-ai/glm-5.3-flash
+    default: mistralai/mistral-5-flash
   risk-threshold:
     description: Fail when the calculated risk is strictly greater than this value (0 to 1).
     default: '0.6'

@@ -26,7 +26,7 @@ older run when another starts for the same PR.
 | Input | Default | Purpose |
 | --- | --- | --- |
 | `api-key` | Required | Authenticate with the model provider. |
-| `model` | `z-ai/glm-5.3-flash` | Model ID as the provider names it. The model must support function calling. |
+| `model` | `mistralai/mistral-5-flash` | Model ID as the provider names it. The model must support function calling. |
 | `api-base-url` | `https://openrouter.ai/api/v1` | HTTPS base URL of a Chat Completions API. |
 | `risk-threshold` | `0.6` | Block scores strictly above this finite number from 0 to 1. |
 
@@ -45,13 +45,20 @@ consuming workflow uploads it.
 
 ## Risk calculation
 
-Each finding scores `severity weight × confidence`, rounded to 12 decimal places. The weights
-are **0.25** for low, **0.50** for medium, **0.80** for high, and **1.00** for critical. The PR
-score is the highest finding score, or zero for an empty review.
+Each finding scores `severity weight × confidence`, rounded to 12 decimal places. The PR score is
+the highest finding score, or zero for an empty review. The model rates severity by what an
+attacker gains:
+
+| Severity | Weight | Meaning |
+| --- | --- | --- |
+| Critical | 1.00 | Run code or commands, or take control of the system. |
+| High | 0.80 | Bypass access control, read or change data without permission, reach internal systems, or run script in another user's browser. |
+| Medium | 0.50 | Limited impact, such as denial of service or exposure of non-sensitive details. |
+| Low | 0.25 | A weakened extra layer of defense with no direct exploit. |
 
 A score equal to the threshold passes. At the default threshold, a high-severity finding
-blocks when its confidence is above 0.75. A threshold of 1 makes completed reviews advisory.
-An incomplete or failed review still fails.
+blocks when its confidence is above 0.75, and medium findings never block. A threshold of 1
+makes completed reviews advisory. An incomplete or failed review still fails.
 
 ## How the action works
 
