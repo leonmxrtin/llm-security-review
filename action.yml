@@ -1,0 +1,41 @@
+name: LLM Security Review
+description: Lightweight read-only security review agent with configurable risk threshold.
+inputs:
+  api-key:
+    description: API key for the model provider.
+    required: true
+  api-base-url:
+    description: HTTPS base URL of a Chat Completions API.
+    default: https://openrouter.ai/api/v1
+  model:
+    description: Model ID as the provider names it. The model must support function calling.
+    default: z-ai/glm-5.3-flash
+  risk-threshold:
+    description: Fail when the calculated risk is strictly greater than this value (0 to 1).
+    default: '0.7'
+outputs:
+  risk-score:
+    description: Calculated risk score of the pull request, between 0 and 1.
+    value: ${{ steps.review.outputs.risk-score }}
+  blocked:
+    description: Whether the score exceeded the risk threshold.
+    value: ${{ steps.review.outputs.blocked }}
+  results-file:
+    description: Path to the full JSON report, including errors and skips.
+    value: ${{ steps.review.outputs.results-file }}
+runs:
+  using: composite
+  steps:
+    - name: Review PR security
+      id: review
+      shell: bash
+      env:
+        REVIEW_API_KEY: ${{ inputs.api-key }}
+        REVIEW_API_BASE_URL: ${{ inputs.api-base-url }}
+        REVIEW_MODEL: ${{ inputs.model }}
+        GH_TOKEN: ${{ github.token }}
+        REVIEW_RISK_THRESHOLD: ${{ inputs.risk-threshold }}
+      run: python3 "$GITHUB_ACTION_PATH/src/main.py"
+branding:
+  icon: shield
+  color: blue
