@@ -12,7 +12,7 @@ inputs:
     default: z-ai/glm-5.3-flash
   risk-threshold:
     description: Fail when the calculated risk is strictly greater than this value (0 to 1).
-    default: '0.7'
+    default: '0.6'
 outputs:
   risk-score:
     description: Calculated risk score of the pull request, between 0 and 1.

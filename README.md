@@ -28,7 +28,7 @@ older run when another starts for the same PR.
 | `api-key` | Required | Authenticate with the model provider. |
 | `model` | `z-ai/glm-5.3-flash` | Model ID as the provider names it. The model must support function calling. |
 | `api-base-url` | `https://openrouter.ai/api/v1` | HTTPS base URL of a Chat Completions API. |
-| `risk-threshold` | `0.7` | Block scores strictly above this finite number from 0 to 1. |
+| `risk-threshold` | `0.6` | Block scores strictly above this finite number from 0 to 1. |
 
 The provider must implement the Chat Completions API and accept `tool_choice: required` and
 `max_completion_tokens`. The action does not follow redirects from the provider.
@@ -49,8 +49,8 @@ Each finding scores `severity weight × confidence`, rounded to 12 decimal place
 are **0.25** for low, **0.50** for medium, **0.80** for high, and **1.00** for critical. The PR
 score is the highest finding score, or zero for an empty review.
 
-A score equal to the threshold passes. At the default threshold, a high-severity finding with
-0.90 confidence scores 0.72 and blocks. A threshold of 1 makes completed reviews advisory.
+A score equal to the threshold passes. At the default threshold, a high-severity finding
+blocks when its confidence is above 0.75. A threshold of 1 makes completed reviews advisory.
 An incomplete or failed review still fails.
 
 ## How the action works

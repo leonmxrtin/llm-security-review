@@ -22,4 +22,4 @@ jobs:
       - uses: leonmxrtin/llm-security-review@v1
         with:
           api-key: ${{ secrets.OPENROUTER_API_KEY }}
-          risk-threshold: 0.7
+          risk-threshold: 0.6
