@@ -11,8 +11,9 @@ from github import COMMENT_MARKER, Changes, PullRequest
 WEIGHTS = {"low": 0.25, "medium": 0.5, "high": 0.8, "critical": 1.0}
 
 
-def text_schema(max_length: int) -> dict:
-    return {"type": "string", "minLength": 1, "maxLength": max_length, "pattern": r"\S"}
+def text_schema(max_length: int, min_length: int = 1) -> dict:
+    # No pattern: some model hosts match it against the whole string, which garbles the text.
+    return {"type": "string", "minLength": min_length, "maxLength": max_length}
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,7 @@ class Finding:
 class Review:
     SCHEMA: ClassVar[dict] = object_schema(
         complete={"type": "boolean"},
-        summary=text_schema(2000),
+        summary=text_schema(2000, min_length=20),
         findings={"type": "array", "maxItems": 20, "items": Finding.SCHEMA},
     )
 

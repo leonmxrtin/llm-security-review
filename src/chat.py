@@ -2,7 +2,6 @@
 
 import inspect
 import json
-import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from http.client import HTTPException
@@ -61,8 +60,8 @@ def validate(value: Any, schema: dict, name: str = "arguments") -> None:
             validate(item, schema["items"], f"{name}[{index}]")
     elif kind == "string":
         _check_range(len(value), schema.get("minLength"), schema.get("maxLength"), f"{name} length")
-        if not re.search(schema.get("pattern", ""), value):
-            raise ValueError(f"{name} must match the pattern {schema['pattern']}")
+        if schema.get("minLength") and not value.strip():
+            raise ValueError(f"{name} must not be blank")
         try:
             value.encode("utf-8")
         except UnicodeEncodeError:
