@@ -5,6 +5,9 @@ the **Open-weight security review** commit status on the reviewed head SHA. It s
 requested source excerpts to your configured model provider. The action runs from its published
 files and reads the PR through GitHub's API. It does not check out or execute the PR's code.
 
+See it at work in the [demo repository](https://github.com/leonmxrtin/llm-security-review-demo),
+where open pull requests show what it blocks, passes, and refuses to review.
+
 ## Use the action
 
 1. Copy the [example workflow](examples/security-review.yml) into
