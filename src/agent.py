@@ -7,7 +7,7 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from chat import ChatClient, Reply, Tool, ToolCall
+from chat import MAX_OUTPUT_TOKENS, ChatClient, Reply, Tool, ToolCall
 from errors import ReviewError
 from github import Changes
 from report import Review
@@ -53,8 +53,10 @@ def time_limit(seconds: float) -> Iterator[None]:
 
 
 def check_reply(reply: Reply) -> None:
-    if reply.finish_reason in ("length", "content_filter"):
-        raise ReviewError("Model refused the review or returned truncated output")
+    if reply.finish_reason == "length":
+        raise ReviewError(f"Model output was cut off (limit: {MAX_OUTPUT_TOKENS} tokens)")
+    if reply.finish_reason == "content_filter":
+        raise ReviewError("Model refused the review")
     if reply.finish_reason == "error":
         raise ReviewError("Model provider failed to complete its response")
     if len(reply.tool_calls) > MAX_TOOL_CALLS:
@@ -108,10 +110,13 @@ class Reviewer:
             {"role": "user", "content": request},
         ]
         for remaining in reversed(range(MAX_REQUESTS)):
+            tools = list(self._tools.values())
             if remaining == 0:
                 messages.insert(1, {"role": "system", "content": LAST_REQUEST})
-            reply = self._client.complete(messages, self._tools.values())
+                tools = [self._tools["finish_review"]]
+            reply = self._client.complete(messages, tools)
             check_reply(reply)
+            self._log_calls(reply, MAX_REQUESTS - remaining)
             messages.append(reply.message)
             if not reply.tool_calls:
                 messages.append({"role": "user", "content": "Respond with a tool call."})
@@ -121,6 +126,11 @@ class Reviewer:
                     return result
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
         raise ReviewError(f"Review exhausted the {MAX_REQUESTS}-call limit without completing")
+
+    def _log_calls(self, reply: Reply, number: int) -> None:
+        # Unknown names come from the model, so they stay out of the log.
+        names = [call.name if call.name in self._tools else "unknown" for call in reply.tool_calls]
+        logger.info("Model call %d: %s", number, ", ".join(names) or "no tool")
 
     def _run_tool(self, call: ToolCall, *, alone: bool) -> Review | str:
         """Return the finished review, or the text to send back to the model."""

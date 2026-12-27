@@ -11,9 +11,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from errors import ReviewError
 
-MAX_OUTPUT_TOKENS = 4096
+MAX_OUTPUT_TOKENS = 16_384
 
-SOCKET_TIMEOUT = 90
+# Long replies can take minutes. The review deadline limits the total time.
+SOCKET_TIMEOUT = 300
 
 # Python types for the supported subset of JSON Schema.
 TYPES: dict[str, Any] = {

@@ -73,8 +73,9 @@ paths. The model can list regular files, read numbered lines, and search literal
 reviewed commit. Citation checks require findings to reference changed files and valid lines.
 Removed-file findings use the old file's line count.
 
-The model receives up to 10 requests with a 10-minute deadline. Diffs are limited to 100,000
-characters, source files to 256 KiB, and tool responses to 20,000 characters. Before publishing,
+The model receives up to 10 requests with a 10-minute deadline, and must finish on the last one.
+Each reply is limited to 16,384 tokens, diffs to 100,000 characters, source files to 256 KiB, and
+tool responses to 20,000 characters. The log lists the tools the model called. Before publishing,
 the action rechecks that the PR is current. Model findings are a triage aid and can miss
 vulnerabilities.
 

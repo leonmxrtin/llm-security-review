@@ -1,5 +1,6 @@
 """GitHub Action entry point."""
 
+import logging
 import os
 import sys
 import time
@@ -114,6 +115,7 @@ class ReviewAction:
 
 
 def main() -> int:
+    logging.basicConfig(format="%(message)s", level=logging.INFO)
     return ReviewAction(os.environ, GitHubClient()).run()
 
 
