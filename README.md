@@ -40,7 +40,7 @@ The provider must implement the Chat Completions API and accept `tool_choice: re
 | `blocked` | Completed and published review | `true` or `false`. |
 
 The comment, job summary, JSON report, commit status, and exit code share one verdict. A failed
-review writes a diagnostic and an error report. The JSON file remains on the runner unless the
+review replaces the comment with a diagnostic and writes an error report. The JSON file remains on the runner unless the
 consuming workflow uploads it.
 
 ## Risk calculation

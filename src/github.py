@@ -119,6 +119,10 @@ class PullRequest:
     def path(self) -> str:
         return f"{self.repository}/pulls/{self.number}"
 
+    @property
+    def run_url(self) -> str:
+        return f"https://github.com/{self.repository}/actions/runs/{self.run_id}"
+
     def matches(self, snapshot: dict) -> bool:
         return self.head_sha == snapshot["head"]["sha"] and self.base_sha == snapshot["base"]["sha"]
 
@@ -167,7 +171,7 @@ class PullRequest:
                 "state": state,
                 "context": STATUS_CONTEXT,
                 "description": description[:140],
-                "target_url": f"https://github.com/{self.repository}/actions/runs/{self.run_id}",
+                "target_url": self.run_url,
             },
         )
 

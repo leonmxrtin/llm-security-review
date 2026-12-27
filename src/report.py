@@ -62,8 +62,19 @@ class Review:
 
 
 def escape_markdown(text: str) -> str:
-    escaped = re.sub(r"([\\`*_{}\[\]()#!|>])", r"\\\1", html.escape(text))
+    escaped = re.sub(r"([\\`*_{}\[\]()#!|>])", r"\\\1", html.escape(text, quote=False))
     return escaped.replace("@", "@\u200b")
+
+
+def failure_comment(pr: PullRequest, message: str) -> str:
+    """Render the comment that replaces any earlier verdict when a review fails."""
+    return f"""{COMMENT_MARKER}
+## Security review: Incomplete
+
+{escape_markdown(message)}
+
+Commit `{pr.head_sha}` has no verdict. See the [workflow run]({pr.run_url}).
+"""
 
 
 @dataclass(frozen=True)

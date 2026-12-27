@@ -10,7 +10,7 @@ from agent import Reviewer
 from chat import ChatClient
 from errors import ReviewError
 from github import GitHubClient, PullRequest
-from report import Report
+from report import Report, failure_comment
 from runner import Runner, Settings
 from source import Source
 
@@ -110,6 +110,7 @@ class ReviewAction:
             with suppress(ReviewError, KeyError, TypeError):
                 self._eligible_pr.ensure_current()
                 self._eligible_pr.status("error", "Security review incomplete; see workflow logs")
+                self._eligible_pr.comment(failure_comment(self._eligible_pr, message))
 
 
 def main() -> int:
