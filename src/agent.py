@@ -65,7 +65,7 @@ def check_citations(review: Review, changes: Changes, source: Source) -> None:
     """Raise ValueError unless every finding cites a real line on a changed path."""
     for index, finding in enumerate(review.findings):
         if finding.path not in changes.paths:
-            raise ValueError(f"findings[{index}].path must be a path changed in this PR")
+            raise ValueError(f"findings[{index}].path must exactly match one of the changed paths")
         line_count = changes.deleted_lines.get(finding.path)
         if line_count is None:
             line_count = len(source.lines(finding.path))
@@ -99,9 +99,11 @@ class Reviewer:
         return review
 
     def _converse(self) -> Review:
+        paths = json.dumps(sorted(self._changes.paths), ensure_ascii=False)
+        request = f"Changed paths: {paths}\n\nReview this PR diff:\n{self._changes.diff}"
         messages = [
             {"role": "system", "content": INSTRUCTIONS},
-            {"role": "user", "content": "Review this PR diff:\n" + self._changes.diff},
+            {"role": "user", "content": request},
         ]
         for remaining in reversed(range(MAX_REQUESTS)):
             if remaining == 0:
