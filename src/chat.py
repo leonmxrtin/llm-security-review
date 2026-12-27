@@ -37,38 +37,47 @@ def object_schema(**properties: dict) -> dict:
     }
 
 
-def validate(value: Any, schema: dict) -> None:
-    """Raise ValueError unless the decoded JSON value matches the schema."""
+def validate(value: Any, schema: dict, name: str = "arguments") -> None:
+    """Raise ValueError, naming the invalid part, unless the decoded JSON matches the schema.
+
+    Messages never repeat the value, so they are safe to log.
+    """
     kind = schema["type"]
     # bool is a subclass of int, but JSON booleans are not numbers.
     if not isinstance(value, TYPES[kind]) or isinstance(value, bool) != (kind == "boolean"):
-        raise ValueError(f"Expected {kind}")
+        raise ValueError(f"{name} must be of type {kind}")
     if "enum" in schema and value not in schema["enum"]:
-        raise ValueError("Value is not one of the allowed options")
+        raise ValueError(f"{name} must be one of: {', '.join(schema['enum'])}")
 
     if kind == "object":
         properties = schema["properties"]
         if value.keys() != properties.keys():
-            raise ValueError("Object has missing or unexpected properties")
-        for name, item in value.items():
-            validate(item, properties[name])
+            raise ValueError(f"{name} must have exactly these properties: {', '.join(properties)}")
+        for key, item in value.items():
+            validate(item, properties[key], f"{name}.{key}")
     elif kind == "array":
-        _check_range(len(value), schema.get("minItems"), schema.get("maxItems"))
-        for item in value:
-            validate(item, schema["items"])
+        _check_range(len(value), schema.get("minItems"), schema.get("maxItems"), f"{name} length")
+        for index, item in enumerate(value):
+            validate(item, schema["items"], f"{name}[{index}]")
     elif kind == "string":
-        _check_range(len(value), schema.get("minLength"), schema.get("maxLength"))
+        _check_range(len(value), schema.get("minLength"), schema.get("maxLength"), f"{name} length")
         if not re.search(schema.get("pattern", ""), value):
-            raise ValueError("Text does not match the required pattern")
-        value.encode("utf-8")  # JSON escapes can produce surrogates that cannot be written out.
+            raise ValueError(f"{name} must match the pattern {schema['pattern']}")
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            # JSON escapes can produce surrogates that cannot be written out.
+            raise ValueError(f"{name} contains invalid characters") from None
     elif kind in ("integer", "number"):
-        _check_range(value, schema.get("minimum"), schema.get("maximum"))
+        _check_range(value, schema.get("minimum"), schema.get("maximum"), name)
 
 
-def _check_range(value: float, low: float | None, high: float | None) -> None:
+def _check_range(value: float, low: float | None, high: float | None, name: str) -> None:
     # Phrased so that NaN, which compares false with everything, is rejected.
-    if (low is not None and not value >= low) or (high is not None and not value <= high):
-        raise ValueError("Value is out of range")
+    if low is not None and not value >= low:
+        raise ValueError(f"{name} must be at least {low}")
+    if high is not None and not value <= high:
+        raise ValueError(f"{name} must be at most {high}")
 
 
 @dataclass(frozen=True)
