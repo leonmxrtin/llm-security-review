@@ -65,7 +65,9 @@ def check_citations(review: Review, changes: Changes, source: Source) -> None:
     """Raise ValueError unless every finding cites a real line on a changed path."""
     for index, finding in enumerate(review.findings):
         if finding.path not in changes.paths:
-            raise ValueError(f"findings[{index}].path must exactly match one of the changed paths")
+            # Escaped and shortened, because this text reaches the workflow log.
+            path = json.dumps(finding.path[:100])
+            raise ValueError(f"findings[{index}].path {path} is not one of the changed paths")
         line_count = changes.deleted_lines.get(finding.path)
         if line_count is None:
             line_count = len(source.lines(finding.path))
